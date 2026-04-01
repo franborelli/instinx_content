@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INSTINX — Content Platform v4</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700&display=swap');
+:root{
+  --bone:#EDE4DB;--graphite:#2E2E30;--carbon:#1D1D1B;--jaguar:#888076;
+  --training:#8B6F4E;--science:#4A6741;--ideas:#5C4B6E;--founder:#2E4A6B;
+  --r:6px;--t:0.16s ease;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Bricolage Grotesque',sans-serif;background:var(--carbon);color:var(--bone);min-height:100vh;font-size:14px;line-height:1.5;}
+
+header{background:var(--graphite);border-bottom:1px solid rgba(237,228,219,0.08);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:52px;position:sticky;top:0;z-index:100;}
+.logo{font-size:15px;font-weight:700;letter-spacing:0.12em;color:var(--bone);}
+.logo span{color:var(--jaguar);}
+.nav-tabs{display:flex;gap:2px;}
+.nav-tab{padding:6px 14px;border:none;background:transparent;color:rgba(237,228,219,0.45);font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;border-radius:var(--r);transition:var(--t);}
+.nav-tab:hover{background:rgba(237,228,219,0.06);color:var(--bone);}
+.nav-tab.active{background:rgba(136,128,118,0.2);color:var(--bone);}
+.header-meta{font-size:11px;color:rgba(237,228,219,0.3);letter-spacing:0.04em;}
+
+.panel{display:none;padding:20px 24px;max-width:1500px;margin:0 auto;}
+.panel.active{display:block;}
+
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center;}
+.fl{font-size:10px;color:rgba(237,228,219,0.3);letter-spacing:0.08em;text-transform:uppercase;margin-right:2px;}
+.fg{display:flex;gap:4px;}
+.bf{padding:3px 10px;border:1px solid rgba(237,228,219,0.11);background:transparent;color:rgba(237,228,219,0.45);font-family:inherit;font-size:11px;border-radius:20px;cursor:pointer;transition:var(--t);}
+.bf:hover{border-color:rgba(237,228,219,0.28);color:var(--bone);}
+.bf.active{background:var(--jaguar);border-color:var(--jaguar);color:var(--bone);}
+.fsep{width:1px;height:18px;background:rgba(237,228,219,0.09);margin:0 4px;}
+
+.top-row{display:flex;align-items:center;gap:8px;margin-bottom:11px;flex-wrap:wrap;}
+.sl{font-size:10px;color:rgba(237,228,219,0.3);letter-spacing:0.08em;text-transform:uppercase;}
+.ssel{background:rgba(237,228,219,0.05);border:1px solid rgba(237,228,219,0.11);border-radius:var(--r);color:var(--bone);font-family:inherit;font-size:11px;padding:4px 10px;outline:none;cursor:pointer;appearance:none;}
+.ssel option{background:var(--graphite);}
+.sin{background:rgba(237,228,219,0.05);border:1px solid rgba(237,228,219,0.11);border-radius:var(--r);color:var(--bone);font-family:inherit;font-size:11px;padding:4px 10px;outline:none;width:200px;margin-left:auto;}
+.sin::placeholder{color:rgba(237,228,219,0.18);}
+.sin:focus,.ssel:focus{border-color:rgba(136,128,118,0.4);}
+
+.stats-bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;padding:8px 14px;background:rgba(237,228,219,0.025);border:1px solid rgba(237,228,219,0.06);border-radius:var(--r);}
+.stat{font-size:11px;color:rgba(237,228,219,0.35);}
+.stat strong{color:var(--bone);font-weight:600;}
+.stat-div{width:1px;height:14px;background:rgba(237,228,219,0.08);margin:0 2px;align-self:center;}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;}
+
+.card{background:var(--graphite);border:1px solid rgba(237,228,219,0.07);border-radius:var(--r);padding:13px 15px;position:relative;transition:var(--t);cursor:pointer;}
+.card:hover{border-color:rgba(237,228,219,0.17);transform:translateY(-1px);}
+.card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;border-radius:var(--r) 0 0 var(--r);}
+.card[data-pillar="training"]::before{background:var(--training);}
+.card[data-pillar="science"]::before{background:var(--science);}
+.card[data-pillar="ideas"]::before{background:var(--ideas);}
+.card[data-pillar="founder"]::before{background:var(--founder);}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;}
+.card-title{font-size:13px;font-weight:600;color:var(--bone);line-height:1.4;flex:1;}
+.card-id{font-size:10px;color:rgba(237,228,219,0.18);white-space:nowrap;}
+.diff-mini{display:flex;align-items:center;gap:5px;margin-bottom:6px;}
+.diff-track{flex:1;height:2px;background:rgba(237,228,219,0.07);border-radius:2px;overflow:hidden;}
+.diff-fill{height:100%;background:var(--jaguar);border-radius:2px;}
+.diff-pct{font-size:10px;color:rgba(237,228,219,0.25);min-width:26px;text-align:right;}
+.card-hook{font-size:11.5px;color:rgba(237,228,219,0.48);font-style:italic;line-height:1.4;margin-bottom:7px;}
+.card-notes{font-size:11px;color:rgba(237,228,219,0.32);line-height:1.4;margin-bottom:7px;}
+.card-footer{display:flex;gap:4px;flex-wrap:wrap;align-items:center;}
+
+.tag{font-size:10px;padding:2px 6px;border-radius:3px;font-weight:600;letter-spacing:0.03em;text-transform:uppercase;}
+.t-personal{background:rgba(136,128,118,0.2);color:var(--jaguar);}
+.t-brand{background:rgba(35,48,62,0.6);color:#7AA8C9;}
+.t-training{background:rgba(139,111,78,0.18);color:#C8A07A;}
+.t-science{background:rgba(74,103,65,0.2);color:#8EBF81;}
+.t-ideas{background:rgba(92,75,110,0.2);color:#B09EC7;}
+.t-founder{background:rgba(46,74,107,0.2);color:#7AACDF;}
+.t-educate{background:rgba(74,103,65,0.15);color:#7AAD70;}
+.t-position{background:rgba(92,75,110,0.15);color:#A98FC4;}
+.t-document{background:rgba(46,74,107,0.18);color:#6D9CC2;}
+.t-convert{background:rgba(139,111,78,0.18);color:#C8A07A;}
+.t-reach{background:rgba(24,95,165,0.18);color:#7AACDF;}
+.t-save{background:rgba(59,109,17,0.18);color:#8EBF81;}
+.t-share{background:rgba(153,60,29,0.18);color:#E0926F;}
+.t-fmt{background:rgba(237,228,219,0.06);color:rgba(237,228,219,0.38);}
+.t-pend{background:rgba(237,228,219,0.06);color:rgba(237,228,219,0.32);}
+.t-scr{background:rgba(74,103,65,0.25);color:#8EBF81;}
+.t-film{background:rgba(136,128,118,0.25);color:var(--jaguar);}
+.t-pub{background:rgba(92,75,110,0.3);color:#B09EC7;}
+.p-dot{width:6px;height:6px;border-radius:50%;display:inline-block;}
+.p-alta{background:#E07B5A;}.p-media{background:#D4A843;}
+
+.empty-state{text-align:center;padding:48px;color:rgba(237,228,219,0.2);}
+
+.modal-wrapper{display:none;min-height:520px;background:rgba(29,29,27,0.9);padding:20px 16px;align-items:flex-start;justify-content:center;}
+.modal-wrapper.open{display:flex;}
+.modal{background:var(--graphite);border:1px solid rgba(237,228,219,0.11);border-radius:10px;padding:24px 28px;max-width:640px;width:100%;}
+.mh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;gap:16px;}
+.mt{font-size:15px;font-weight:700;color:var(--bone);line-height:1.4;}
+.mx{background:none;border:none;color:rgba(237,228,219,0.28);font-size:22px;cursor:pointer;line-height:1;flex-shrink:0;transition:var(--t);}
+.mx:hover{color:var(--bone);}
+.m-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;}
+.ms{margin-bottom:11px;}
+.ms-l{font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:rgba(237,228,219,0.26);margin-bottom:3px;}
+.ms-v{font-size:13px;color:rgba(237,228,219,0.68);line-height:1.5;}
+.ms-v em{color:var(--bone);font-style:italic;}
+.m-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin:12px 0;}
+.m-cell{background:rgba(237,228,219,0.03);border-radius:4px;padding:8px 10px;}
+.m-cell-l{font-size:9px;font-weight:700;letter-spacing:0.09em;text-transform:uppercase;color:rgba(237,228,219,0.24);margin-bottom:3px;}
+.m-cell-v{font-size:12px;color:rgba(237,228,219,0.65);}
+.m-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px;}
+.m-field{display:flex;flex-direction:column;gap:4px;}
+.m-field label{font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:rgba(237,228,219,0.26);}
+.msel,.mta{background:rgba(237,228,219,0.05);border:1px solid rgba(237,228,219,0.1);border-radius:4px;color:var(--bone);font-family:inherit;font-size:12px;padding:6px 9px;outline:none;transition:var(--t);}
+.msel{appearance:none;cursor:pointer;}
+.msel option{background:var(--graphite);}
+.mta{resize:vertical;min-height:56px;}
+.msel:focus,.mta:focus{border-color:rgba(136,128,118,0.4);}
+.m-actions{display:flex;gap:8px;margin-top:12px;align-items:center;}
+.msave{padding:8px 16px;background:var(--jaguar);border:none;border-radius:var(--r);color:var(--bone);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:var(--t);}
+.msave:hover{background:#9A9080;}
+.msaved{font-size:11px;color:#8EBF81;opacity:0;transition:opacity 0.3s;margin-left:6px;}
+.msaved.show{opacity:1;}
+
+.sec-l{font-size:11px;font-weight:700;letter-spacing:0.09em;text-transform:uppercase;color:rgba(237,228,219,0.32);margin-bottom:11px;}
+.pat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:7px;margin-bottom:20px;}
+.pat-p{background:var(--graphite);border:1px solid rgba(237,228,219,0.07);border-radius:var(--r);padding:9px 12px;}
+.pat-n{font-size:10px;color:rgba(237,228,219,0.22);font-weight:600;margin-bottom:2px;}
+.pat-t{font-size:12px;color:rgba(237,228,219,0.52);line-height:1.4;}
+.lev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:20px;}
+@media(max-width:800px){.lev-grid{grid-template-columns:1fr;}}
+.lev-c{background:var(--graphite);border:1px solid rgba(237,228,219,0.07);border-radius:var(--r);padding:13px 15px;}
+.lev-t{font-size:12px;font-weight:700;color:var(--bone);margin-bottom:5px;}
+.lev-d{font-size:11px;color:rgba(237,228,219,0.4);line-height:1.5;}
+.lev-dot{display:inline-block;width:3px;height:3px;background:var(--jaguar);border-radius:50%;margin-right:5px;vertical-align:middle;}
+.g-list{display:flex;flex-direction:column;gap:1px;}
+.g-row{background:var(--graphite);border:1px solid rgba(237,228,219,0.07);border-radius:var(--r);overflow:hidden;}
+.g-head{display:flex;align-items:center;gap:11px;padding:12px 15px;cursor:pointer;transition:var(--t);}
+.g-head:hover{background:rgba(237,228,219,0.025);}
+.g-num{font-size:11px;color:rgba(237,228,219,0.22);min-width:22px;}
+.g-main{flex:1;}
+.g-title{font-size:13px;font-weight:600;color:var(--bone);margin-bottom:3px;}
+.g-tags{display:flex;gap:4px;flex-wrap:wrap;}
+.g-chev{font-size:11px;color:rgba(237,228,219,0.22);transition:transform 0.17s;}
+.g-chev.open{transform:rotate(90deg);}
+.g-body{display:none;padding:0 15px 15px;border-top:1px solid rgba(237,228,219,0.05);}
+.g-body.open{display:block;}
+.g-bg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;}
+.g-col{}
+.g-cl{font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:rgba(237,228,219,0.25);margin-bottom:4px;}
+.g-ct{font-size:12px;color:rgba(237,228,219,0.6);line-height:1.5;}
+.hook-box{background:rgba(237,228,219,0.04);border-left:2px solid rgba(136,128,118,0.32);padding:8px 11px;margin-top:8px;font-size:12px;font-style:italic;color:rgba(237,228,219,0.62);line-height:1.5;}
+.g-full{grid-column:1/-1;}
+.diff-row{display:flex;align-items:center;gap:9px;margin-top:8px;}
+.diff-l{font-size:10px;color:rgba(237,228,219,0.26);min-width:76px;}
+.diff-tr{flex:1;height:3px;background:rgba(237,228,219,0.07);border-radius:2px;overflow:hidden;}
+.diff-fi{height:100%;background:var(--jaguar);border-radius:2px;}
+.diff-pc{font-size:11px;color:var(--bone);min-width:26px;text-align:right;}
+.add-btn{margin-top:11px;padding:7px 14px;background:rgba(136,128,118,0.13);border:1px solid rgba(136,128,118,0.22);border-radius:var(--r);color:var(--jaguar);font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;transition:var(--t);}
+.add-btn:hover{background:rgba(136,128,118,0.25);}
+.add-btn.added{color:#8EBF81;border-color:rgba(142,191,129,0.26);cursor:default;}
+
+.flow-con{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media(max-width:900px){.flow-con{grid-template-columns:1fr;}}
+.fbox{background:var(--graphite);border:1px solid rgba(237,228,219,0.07);border-radius:var(--r);padding:22px;}
+.f-title{font-size:11px;font-weight:700;letter-spacing:0.09em;text-transform:uppercase;color:rgba(237,228,219,0.36);margin-bottom:16px;}
+.f-step{display:flex;gap:12px;align-items:flex-start;margin-bottom:4px;position:relative;}
+.f-step:not(:last-child)::after{content:'';position:absolute;left:13px;top:27px;width:2px;height:calc(100% - 4px);background:rgba(237,228,219,0.06);}
+.f-n{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;position:relative;z-index:1;}
+.f-b{padding-top:2px;padding-bottom:12px;}
+.f-bt{font-size:13px;font-weight:600;color:var(--bone);margin-bottom:2px;}
+.f-bd{font-size:11.5px;color:rgba(237,228,219,0.38);line-height:1.5;}
+.f-tool{display:inline-block;font-size:10px;padding:2px 7px;background:rgba(136,128,118,0.13);border:1px solid rgba(136,128,118,0.19);color:var(--jaguar);border-radius:3px;margin-top:4px;}
+.s1 .f-n{background:rgba(139,111,78,0.2);color:#C8A07A;}
+.s2 .f-n{background:rgba(74,103,65,0.2);color:#8EBF81;}
+.s3 .f-n{background:rgba(136,128,118,0.2);color:var(--jaguar);}
+.s4 .f-n{background:rgba(92,75,110,0.2);color:#B09EC7;}
+.s5 .f-n{background:rgba(46,74,107,0.2);color:#7AACDF;}
+.wk{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:4px;}
+.wkc{background:rgba(237,228,219,0.04);border-radius:4px;padding:7px 5px;text-align:center;}
+.wkd{font-size:9px;color:rgba(237,228,219,0.26);margin-bottom:2px;text-transform:uppercase;letter-spacing:0.05em;}
+.wka{font-size:11px;color:var(--bone);}
+.wkt{font-size:9px;color:rgba(237,228,219,0.2);}
+
+.idea-form{background:var(--graphite);border:1px solid rgba(237,228,219,0.07);border-radius:var(--r);padding:22px;}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px;}
+.fr.full{grid-template-columns:1fr;}
+.fg2{display:flex;flex-direction:column;gap:4px;}
+.fg2 label{font-size:10px;font-weight:600;color:rgba(237,228,219,0.35);letter-spacing:0.06em;text-transform:uppercase;}
+.fc{background:rgba(237,228,219,0.05);border:1px solid rgba(237,228,219,0.1);border-radius:var(--r);color:var(--bone);font-family:inherit;font-size:12px;padding:7px 10px;outline:none;transition:var(--t);resize:none;}
+.fc:focus{border-color:rgba(136,128,118,0.45);}
+.fc::placeholder{color:rgba(237,228,219,0.15);}
+select.fc{appearance:none;cursor:pointer;}
+select.fc option{background:var(--graphite);}
+.f-acts{display:flex;gap:8px;align-items:center;margin-top:12px;}
+.bp{padding:8px 18px;background:var(--jaguar);border:none;border-radius:var(--r);color:var(--bone);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:var(--t);}
+.bp:hover{background:#9A9080;}
+.bs{padding:8px 14px;background:transparent;border:1px solid rgba(237,228,219,0.13);border-radius:var(--r);color:rgba(237,228,219,0.42);font-family:inherit;font-size:12px;cursor:pointer;transition:var(--t);}
+.bs:hover{border-color:rgba(237,228,219,0.27);color:var(--bone);}
+.ffb{font-size:11px;color:#8EBF81;margin-left:auto;opacity:0;transition:opacity 0.3s;}
+.ffb.show{opacity:1;}
+
+.p-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:900px){.p-grid{grid-template-columns:1fr;}}
+.pc{background:var(--graphite);border:1px solid rgba(237,228,219,0.07);border-radius:var(--r);overflow:hidden;}
+.pch{padding:12px 16px;background:rgba(237,228,219,0.03);border-bottom:1px solid rgba(237,228,219,0.06);display:flex;justify-content:space-between;align-items:center;}
+.pct{font-size:13px;font-weight:700;color:var(--bone);}
+.pcs{font-size:11px;color:rgba(237,228,219,0.3);margin-top:2px;}
+.bcopy{padding:4px 11px;background:rgba(136,128,118,0.13);border:1px solid rgba(136,128,118,0.21);border-radius:4px;color:var(--jaguar);font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;transition:var(--t);}
+.bcopy:hover{background:rgba(136,128,118,0.24);}
+.bcopy.cp{color:#8EBF81;border-color:rgba(142,191,129,0.26);}
+.pb{padding:13px 16px;}
+.ps{display:flex;gap:9px;margin-bottom:8px;align-items:flex-start;}
+.psn{width:17px;height:17px;border-radius:50%;background:rgba(136,128,118,0.18);color:var(--jaguar);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.pst{font-size:11.5px;color:rgba(237,228,219,0.5);line-height:1.5;}
+.pst strong{color:var(--bone);}
+.pta{width:100%;background:rgba(237,228,219,0.04);border:1px solid rgba(237,228,219,0.07);border-radius:4px;color:rgba(237,228,219,0.5);font-family:'Courier New',monospace;font-size:10.5px;padding:9px;resize:none;outline:none;line-height:1.6;margin-top:7px;}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:6px;margin-top:11px;}
+.ti{font-size:11.5px;color:rgba(237,228,219,0.38);padding:5px 9px;background:rgba(237,228,219,0.03);border-radius:4px;}
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(237,228,219,0.09);border-radius:10px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">INSTINX <span>CONTENT</span></div>
+  <nav class="nav-tabs">
+    <button class="nav-tab active" onclick="SP('ideas')">Ideas</button>
+    <button class="nav-tab" onclick="SP('growth')">Growth</button>
+    <button class="nav-tab" onclick="SP('flow')">Flujo</button>
+    <button class="nav-tab" onclick="SP('prompts')">Prompts</button>
+  </nav>
+  <div class="header-meta" id="hc">51 ideas</div>
+</header>
+
+<!-- IDEAS -->
+<div class="panel active" id="panel-ideas">
+  <div class="filter-bar">
+    <span class="fl">Cuenta</span>
+    <div class="fg" id="fg-account">
+      <button class="bf active" data-val="all">Todas</button>
+      <button class="bf" data-val="personal">@fran</button>
+      <button class="bf" data-val="brand">@goinstinx</button>
+    </div>
+    <div class="fsep"></div>
+    <span class="fl">Pilar</span>
+    <div class="fg" id="fg-pillar">
+      <button class="bf active" data-val="all">Todos</button>
+      <button class="bf" data-val="training">Training</button>
+      <button class="bf" data-val="science">Science</button>
+      <button class="bf" data-val="ideas">Ideas</button>
+      <button class="bf" data-val="founder">Founder</button>
+    </div>
+    <div class="fsep"></div>
+    <span class="fl">Función</span>
+    <div class="fg" id="fg-func">
+      <button class="bf active" data-val="all">Todas</button>
+      <button class="bf" data-val="educate">Educar</button>
+      <button class="bf" data-val="position">Posicionar</button>
+      <button class="bf" data-val="document">Documentar</button>
+      <button class="bf" data-val="convert">Convertir</button>
+    </div>
+    <div class="fsep"></div>
+    <span class="fl">Métrica</span>
+    <div class="fg" id="fg-metric">
+      <button class="bf active" data-val="all">Todas</button>
+      <button class="bf" data-val="reach">Reach</button>
+      <button class="bf" data-val="save">Saves</button>
+      <button class="bf" data-val="share">Shares</button>
+    </div>
+    <div class="fsep"></div>
+    <span class="fl">Estado</span>
+    <div class="fg" id="fg-status">
+      <button class="bf active" data-val="all">Todos</button>
+      <button class="bf" data-val="pendiente">Pendiente</button>
+      <button class="bf" data-val="scripted">Scripted</button>
+      <button class="bf" data-val="filmado">Filmado</button>
+      <button class="bf" data-val="publicado">Publicado</button>
+    </div>
+    <div class="fsep"></div>
+    <span class="fl">Prioridad</span>
+    <div class="fg" id="fg-priority">
+      <button class="bf active" data-val="all">Todas</button>
+      <button class="bf" data-val="alta">Alta</button>
+      <button class="bf" data-val="media">Media</button>
+    </div>
+  </div>
+
+  <div class="top-row">
+    <span class="sl">Ordenar</span>
+    <select class="ssel" id="sort-sel" onchange="RG()">
+      <option value="id">ID</option>
+      <option value="priority">Prioridad</option>
+      <option value="func">Función</option>
+      <option value="metric">Métrica</option>
+      <option value="diff">Diferenciación</option>
+      <option value="status">Estado</option>
+    </select>
+    <input class="sin" id="sin" type="text" placeholder="Buscar..." oninput="RG()">
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat"><strong id="st-vis">51</strong> mostrando</div>
+    <div class="stat-div"></div>
+    <div class="stat">Educar <strong id="st-e">0</strong></div>
+    <div class="stat">Posicionar <strong id="st-p">0</strong></div>
+    <div class="stat">Documentar <strong id="st-d">0</strong></div>
+    <div class="stat">Convertir <strong id="st-c">0</strong></div>
+    <div class="stat-div"></div>
+    <div class="stat">Reach <strong id="st-r">0</strong></div>
+    <div class="stat">Saves <strong id="st-sv">0</strong></div>
+    <div class="stat">Shares <strong id="st-sh">0</strong></div>
+    <div class="stat-div"></div>
+    <div class="stat">Alta <strong id="st-a">0</strong></div>
+    <div class="stat">Publicado <strong id="st-pb">0</strong></div>
+  </div>
+
+  <div class="grid" id="ideas-grid"></div>
+</div>
+
+<!-- GROWTH -->
+<div class="panel" id="panel-growth">
+  <div style="margin-bottom:18px">
+    <div style="font-size:18px;font-weight:700;color:var(--bone);margin-bottom:3px">Growth Strategy — @franboxx</div>
+    <div style="font-size:12px;color:rgba(237,228,219,0.36)">CABA & GBA · Hybrid performers 25–50 · Reach + saves + shares</div>
+  </div>
+  <div class="sec-l">7 patrones saturados a romper</div>
+  <div class="pat-grid" id="pat-grid"></div>
+  <div class="sec-l" style="margin-bottom:10px">3 palancas estratégicas para tu audiencia</div>
+  <div class="lev-grid" style="margin-bottom:20px">
+    <div class="lev-c"><div class="lev-t"><span class="lev-dot"></span>Data sobre declaración</div><div class="lev-d">El profesional-emprendedor de CABA toma decisiones desde métricas. HRV, pace, sleep scores crean credibilidad más rápido que cualquier testimonio.</div></div>
+    <div class="lev-c"><div class="lev-t"><span class="lev-dot"></span>La sustracción es el movimiento contrarian</div><div class="lev-d">Cada creador dice qué agregar. Posts que eliminan algo de alto estatus generan disrupción cognitiva en una audiencia permanentemente en modo suma.</div></div>
+    <div class="lev-c"><div class="lev-t"><span class="lev-dot"></span>Documentar en la intersección</div><div class="lev-d">Ironman + boxeo + consulting no existe en otro creador argentino. Ningún post necesita declararlo — el contexto hace el posicionamiento.</div></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <div class="sec-l" style="margin-bottom:0">Ideas que rompen el patrón — expandí para ver detalle</div>
+    <div style="font-size:11px;color:rgba(237,228,219,0.26)">Agregar a biblioteca las que ya están pendientes de scripting</div>
+  </div>
+  <div class="g-list" id="g-list"></div>
+</div>
+
+<!-- FLUJO -->
+<div class="panel" id="panel-flow">
+  <div class="flow-con">
+    <div class="fbox">
+      <div class="f-title">Flujo de Producción</div>
+      <div class="f-step s1"><div class="f-n">1</div><div class="f-b"><div class="f-bt">Captura</div><div class="f-bd">Idea cruda — voice memo, dato de entrenamiento, observación. Agregar desde el formulario o desde Growth → biblioteca.</div><span class="f-tool">→ Formulario</span></div></div>
+      <div class="f-step s2"><div class="f-n">2</div><div class="f-b"><div class="f-bt">Clasificación</div><div class="f-bd">Prompt A en Claude Project. 2–3 ángulos distintos con hooks listos + función + métrica esperada + diagnóstico de cuál filmar primero.</div><span class="f-tool">Prompt A → Claude Project</span></div></div>
+      <div class="f-step s3"><div class="f-n">3</div><div class="f-b"><div class="f-bt">Script</div><div class="f-bd">Prompt B v2: 4 outputs (Reel @fran · Carrusel @fran · Reel @goinstinx · Carrusel @goinstinx). Hook → Contexto → Desarrollo → Insight → Cierre.</div><span class="f-tool">Prompt B → Claude Project</span></div></div>
+      <div class="f-step s4"><div class="f-n">4</div><div class="f-b"><div class="f-bt">Producción</div><div class="f-bd">Filmar + editar. No delegable — la credibilidad atlética real no puede ser reemplazada por ninguna herramienta.</div><span class="f-tool">CapCut · Descript</span></div></div>
+      <div class="f-step s5"><div class="f-n">5</div><div class="f-b"><div class="f-bt">Publicar & reciclar</div><div class="f-bd">1 idea → 4 formatos ya producidos. Actualizar estado de la card (Scripted → Filmado → Publicado). Métricas el domingo.</div><span class="f-tool">Instagram · TikTok</span></div></div>
+      <div style="margin-top:18px;padding-top:15px;border-top:1px solid rgba(237,228,219,0.07)">
+        <div class="f-title" style="margin-bottom:9px">Ritmo Semanal</div>
+        <div class="wk">
+          <div class="wkc"><div class="wkd">Lun</div><div class="wka">Plan</div><div class="wkt">30min</div></div>
+          <div class="wkc"><div class="wkd">Mar–Jue</div><div class="wka">Filmar</div><div class="wkt">Bloques</div></div>
+          <div class="wkc"><div class="wkd">Vie</div><div class="wka">Captions</div><div class="wkt">Batch</div></div>
+          <div class="wkc"><div class="wkd">Sáb</div><div class="wka">—</div><div class="wkt">Buffer</div></div>
+          <div class="wkc"><div class="wkd">Dom</div><div class="wka">Métricas</div><div class="wkt">15min</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="idea-form">
+      <div class="f-title">Nueva Idea</div>
+      <div class="fr full"><div class="fg2"><label>Título</label><input id="f-title" type="text" class="fc" placeholder="Ej: Lo que un Ironman te enseña sobre recuperación"></div></div>
+      <div class="fr">
+        <div class="fg2"><label>Cuenta</label><select id="f-account" class="fc"><option value="personal">@fran</option><option value="brand">@goinstinx</option></select></div>
+        <div class="fg2"><label>Pilar</label><select id="f-pillar" class="fc"><option value="training">Training</option><option value="science">Science</option><option value="ideas">Ideas</option><option value="founder">Founder</option></select></div>
+      </div>
+      <div class="fr">
+        <div class="fg2"><label>Función</label><select id="f-func" class="fc"><option value="educate">Educar</option><option value="position">Posicionar</option><option value="document">Documentar</option><option value="convert">Convertir</option></select></div>
+        <div class="fg2"><label>Métrica principal</label><select id="f-metric" class="fc"><option value="reach">Reach</option><option value="save">Saves</option><option value="share">Shares</option></select></div>
+      </div>
+      <div class="fr">
+        <div class="fg2"><label>Formato</label><select id="f-fmt" class="fc"><option value="reel">Reel</option><option value="carousel">Carrusel</option><option value="talkinghead">Talking Head</option></select></div>
+        <div class="fg2"><label>Plataforma</label><select id="f-plat" class="fc"><option value="both">Ambas</option><option value="ig">Instagram</option><option value="tt">TikTok</option></select></div>
+      </div>
+      <div class="fr full"><div class="fg2"><label>Hook</label><textarea id="f-hook" class="fc" rows="2" placeholder="Dato concreto o afirmación contraintuitiva — filmable tal cual"></textarea></div></div>
+      <div class="fr full"><div class="fg2"><label>Notas de producción</label><textarea id="f-notes" class="fc" rows="2" placeholder="Ángulo, datos necesarios, diferencial"></textarea></div></div>
+      <div class="fr">
+        <div class="fg2"><label>Prioridad</label><select id="f-priority" class="fc"><option value="alta">Alta</option><option value="media" selected>Media</option><option value="baja">Baja</option></select></div>
+        <div class="fg2"><label>Producto</label><select id="f-product" class="fc"><option value="">Ninguno</option><option value="ONE">ONE</option><option value="ZERO">ZERO</option><option value="ambos">Ambos</option></select></div>
+      </div>
+      <div class="f-acts">
+        <button class="bp" onclick="AI()">Agregar →</button>
+        <button class="bs" onclick="CF()">Limpiar</button>
+        <span class="ffb" id="ffb">✓ Idea agregada</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROMPTS -->
+<div class="panel" id="panel-prompts">
+  <div class="p-grid">
+    <div class="pc">
+      <div class="pch"><div><div class="pct">Prompt A — Captura & Clasificación</div><div class="pcs">Idea cruda → Ficha con 2–3 ángulos + función + métrica</div></div><button class="bcopy" onclick="CP('pA',this)">Copiar</button></div>
+      <div class="pb">
+        <div class="ps"><div class="psn">1</div><div class="pst">Pegá en <strong>Claude Project</strong> con contexto de marca cargado</div></div>
+        <div class="ps"><div class="psn">2</div><div class="pst">Reemplazá <strong>[INPUT CRUDO]</strong> con tu idea — voz, texto, dato de entrenamiento</div></div>
+        <div class="ps"><div class="psn">3</div><div class="pst">Devuelve ángulos + hook filmable + <strong>función + métrica</strong> + patrón que rompe + flag ¿Listo para B?</div></div>
+        <textarea class="pta" rows="16" id="pA" readonly>Sos el clasificador de ideas de contenido de INSTINX y de la marca personal de Franco Borelli (Fran).
+
+Dos cuentas:
+@fran (personal): Datos reales, experiencia atlética. NUNCA menciona INSTINX directamente.
+@goinstinx (marca): Mecanismos de ingredientes. Educa, no vende. Sin claims terapéuticos.
+
+4 pilares: 01 Training · 02 Science · 03 Ideas · 04 Founder Journey
+
+4 funciones de contenido:
+educate  = explica mecanismo, ciencia, dato, ingrediente
+position = define identidad, filosofía, quién es INSTINX o Fran
+document = experiencia vivida en tiempo real, datos biométricos, athletic data, founder journey
+convert  = conecta producto, impulsa intención de compra
+
+3 métricas objetivo:
+reach = llega a nueva audiencia, alta relatabilidad, algorítmico
+save  = material de referencia, framework, ciencia profunda, checklist
+share = enviar a alguien, tensión relatable, señal de identidad
+
+TAREA — devolvé:
+IDEA ORIGINAL (1 línea)
+DIAGNÓSTICO (fuerte / media / necesita datos — honesto)
+ÁNGULO 1 — [nombre] | Cuenta | Pilar | Función | Formato | Hook exacto filmable | Métrica principal | Patrón saturado que rompe
+ÁNGULO 2 — ídem
+ÁNGULO 3 — solo si genuinamente distinto
+RECOMENDACIÓN → Ángulo primero + por qué + datos que Fran necesita antes de filmar + ¿Listo para Prompt B?
+
+Nunca: "cambió mi vida", "hack", "biohack", "detox", claims terapéuticos, superlativos sin evidencia.
+
+INPUT CRUDO
+[PEGÁ ACÁ TU IDEA]</textarea>
+      </div>
+    </div>
+
+    <div class="pc">
+      <div class="pch"><div><div class="pct">Prompt B v2 — Generador de Scripts</div><div class="pcs">1 idea → 4 outputs (Reel + Carrusel × 2 cuentas)</div></div><button class="bcopy" onclick="CP('pB',this)">Copiar</button></div>
+      <div class="pb">
+        <div class="ps"><div class="psn">1</div><div class="pst">Usá <strong>después de Prompt A</strong> — con ángulo elegido y datos reales disponibles</div></div>
+        <div class="ps"><div class="psn">2</div><div class="pst">Completá <strong>[IDEA]</strong> con título + ángulo + función + métrica del Prompt A</div></div>
+        <div class="ps"><div class="psn">3</div><div class="pst">Genera: <strong>Reel @fran · Carrusel @fran · Reel @goinstinx · Carrusel @goinstinx</strong></div></div>
+        <textarea class="pta" rows="16" id="pB" readonly>Sos el estratega de contenido de INSTINX y de la marca personal de Franco Borelli (Fran).
+
+Diferenciador central: Fran no es el médico que explica performance — es el atleta que la vive (boxing competitivo + Ironman 70.3) y además construye el producto. Implícito siempre, nunca explicitado.
+
+Audiencia: hybrid performers CABA y GBA, 25–50. Tolerancia cero al contenido performativo. Alta respuesta a datos específicos, sustracción y mecanismos explicados en lenguaje cotidiano.
+
+ESTRUCTURA DE SCRIPT (siempre):
+1. HOOK (3–5 seg): Dato o afirmación contraintuitiva. Sin contexto. Directo.
+2. CONTEXTO (5–8 seg): Una línea. Por qué importa.
+3. DESARROLLO (20–35 seg): Máx 3 puntos. Datos concretos. Experiencia real.
+4. INSIGHT CLAVE (8–10 seg): La conclusión que el oyente no esperaba.
+5. CIERRE (3–5 seg): Sin CTA forzado. Frase que queda resonando.
+
+GENERÁ 4 OUTPUTS:
+① Reel @fran (55–65 seg)
+② Carrusel @fran — ángulo GENUINAMENTE distinto al reel
+③ Reel @goinstinx (40–45 seg)
+④ Carrusel @goinstinx — ángulo GENUINAMENTE distinto al reel de marca
+
+PARA CADA OUTPUT:
+Cuenta · Duración · Estructura de tomas numerada · Guión VO exacto · Caption listo para publicar · Hashtags (5–8) · Función (educate/position/document/convert) · Métrica principal (reach/save/share) · Nota diferenciación vs Future You (1 línea)
+
+REGLAS: Sin "cambió mi vida", "hack", "biohack". Datos específicos siempre. Script personal nunca nombra INSTINX. Script de marca conecta mecanismo, nunca claim terapéutico.
+
+IDEA
+[TÍTULO + ÁNGULO + FUNCIÓN + MÉTRICA DEL PROMPT A]
+
+DATOS DISPONIBLES
+[MÉTRICAS REALES, ANÉCDOTA ESPECÍFICA, CONTEXTO]</textarea>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:15px;background:var(--graphite);border:1px solid rgba(237,228,219,0.07);border-radius:var(--r);padding:16px">
+    <div class="f-title" style="margin-bottom:10px">Reglas de tono — irrompibles</div>
+    <div class="tg">
+      <div class="ti">No "cambió mi vida"</div><div class="ti">No "hack" / "biohack"</div>
+      <div class="ti">No "detox"</div><div class="ti">No "fórmula mágica"</div>
+      <div class="ti">No "transforma en X días"</div><div class="ti">No CTAs genéricos</div>
+      <div class="ti">No clichés motivacionales</div><div class="ti">No claims terapéuticos</div>
+      <div class="ti">No superlativos sin evidencia</div><div class="ti">No contenido de otra marca</div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-wrapper" id="mw">
+  <div class="modal">
+    <div class="mh"><div class="mt" id="mt"></div><button class="mx" onclick="CM()">×</button></div>
+    <div class="m-tags" id="mtags"></div>
+    <div class="ms"><div class="ms-l">Hook</div><div class="ms-v" id="mhook"></div></div>
+    <div class="ms"><div class="ms-l">Notas de producción</div><div class="ms-v" id="mnotes"></div></div>
+    <div class="ms" id="mprod-s" style="display:none"><div class="ms-l">Producto</div><div class="ms-v" id="mprod"></div></div>
+    <div class="m-grid" id="mgrid"></div>
+    <div class="ms"><div class="ms-l">Datos reales (completar antes de filmar)</div><textarea class="mta" id="mdatos" rows="3" placeholder="Métricas Garmin, % cambio, anécdota específica..."></textarea></div>
+    <div class="m-fields">
+      <div class="m-field"><label>Estado</label><select class="msel" id="mstatus"><option value="pendiente">Pendiente</option><option value="scripted">Scripted</option><option value="filmado">Filmado</option><option value="publicado">Publicado</option></select></div>
+      <div class="m-field"><label>Prioridad</label><select class="msel" id="mpriority"><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select></div>
+    </div>
+    <div class="m-actions"><button class="msave" onclick="SM()">Guardar cambios</button><span class="msaved" id="msaved">✓ Guardado</span></div>
+  </div>
+</div>
+
+<script>
+const KEY='instinx_v4';
+const FMT={reel:'Reel',carousel:'Carrusel',talkinghead:'Talking Head'};
+const PLAT={both:'IG+TT',ig:'Instagram',tt:'TikTok'};
+const FL={educate:'Educar',position:'Posicionar',document:'Documentar',convert:'Convertir'};
+const ML={reach:'Reach',save:'Saves',share:'Shares'};
+const FC={educate:'t-educate',position:'t-position',document:'t-document',convert:'t-convert'};
+const MC={reach:'t-reach',save:'t-save',share:'t-share'};
+
+const PATTERNS=[
+  {n:'01',t:'Rutina matutina estética del CEO/atleta'},
+  {n:'02',t:'Frase motivacional sobre video de entrenamiento'},
+  {n:'03',t:'Antes/después de transformación'},
+  {n:'04',t:'"Los 5 suplementos que tomo"'},
+  {n:'05',t:'Selfie en espejo + sabiduría en caption'},
+  {n:'06',t:'Reel emocional de llegada a meta/carrera'},
+  {n:'07',t:'Montaje de mañana productiva estilo CEO'}
+];
+
+const GROWTH_ONLY=[
+  {n:'01',title:'El número que cambió cómo entreno',pillar:'training',fmt:'reel',func:'document',metrics:['reach','share'],diff:90,
+   concept:'Un biométrico — HRV, VO2max, sleep score — presentado como el dato que reestructuró tu lógica de entrenamiento. No un video de rutina. Un número. Una decisión. Una consecuencia.',
+   hook:'"Mi HRV bajó a 28. Ahí entendí que estaba destruyendo mi recuperación, no construyendo mi performance."',
+   fresh:'Todos muestran el entrenamiento. Nadie muestra el dato que lo cambió. Medición como narrativa, no como resultado.',
+   traction:'El profesional de CABA toma decisiones desde números. Reach alto por curiosidad, share alto por identificación.',
+   breaks:'Rutina matutina estética, reel emocional de meta'},
+  {n:'02',title:'Dos atletas, mismo entrenamiento, recuperación diferente',pillar:'science',fmt:'carousel',func:'educate',metrics:['save','share'],diff:80,
+   concept:'Comparativa de dos personas con la misma carga de entrenamiento que divergen basándose en sueño, nutrición y recuperación. Datos reales. Variables nombradas.',
+   hook:'"Dos personas. Mismo entrenamiento. Uno mejora. El otro se estanca. La diferencia no está en el gym."',
+   fresh:'Comparación saturada pero siempre estética. Esta es biológica. Fuerza al lector a auto-identificarse.',
+   traction:'Alto save para referenciar framework. Alto share de quien conoce a alguien en la columna incorrecta.',
+   breaks:'Antes/después de transformación'},
+  {n:'03',title:'Lo que realmente comí el día de carrera',pillar:'training',fmt:'carousel',func:'document',metrics:['save','reach'],diff:75,
+   concept:'Protocolo de nutrición hora por hora de un Ironman o carrera con razonamiento de cada decisión. Anti-influencer de nutrición: específico, funcional, sin glamour.',
+   hook:'"Lo que comí el día del Ironman. No es lo que esperás."',
+   fresh:'Slide a slide con razonamiento se lee como doc táctico, no post aspiracional. Casi no existe en Argentina.',
+   traction:'Altísimo save de atletas de resistencia en CABA — sin creador local sirviéndoles a este nivel.',
+   breaks:'"Los suplementos que tomo", rutina matutina'},
+  {n:'04',title:'La reunión que tuve a las 6am',pillar:'founder',fmt:'talkinghead',func:'document',metrics:['reach','share'],diff:88,
+   concept:'Video crudo filmado justo después de entrenamiento temprano — todavía sudando — donde Fran habla de una decisión real sobre INSTINX de esa mañana.',
+   hook:'"Son las 7:15. Terminé de entrenar. Acabo de decidir algo sobre lo que estoy construyendo."',
+   fresh:'El mundo CEO performa productividad. Esto la documenta en tiempo real sin nombrarla. El entorno hace el posicionamiento.',
+   traction:'El startup-emprendedor de CABA reconoce este momento. Shareable porque valida su propio ritmo operativo.',
+   breaks:'Montaje de mañana productiva, selfie con sabiduría'},
+  {n:'05',title:'Entrené con alguien completamente distinto a mí',pillar:'training',fmt:'reel',func:'document',metrics:['reach','share'],diff:92,
+   concept:'Entrenar una sesión con alguien fuera de tu disciplina y documentar lo que aprendiste sobre tus propias brechas. No colaboración. Confrontación honesta con la limitación.',
+   hook:'"Entrené con un luchador de 58 años. Me destrozó. Esto es lo que aprendí."',
+   fresh:'Muestra rango Y humildad simultáneamente — combinación casi imposible de fabricar.',
+   traction:'Audiencias de disciplinas cruzadas descubren a Fran. "Confrontación con la brecha" es shareable porque todos tienen un punto ciego.',
+   breaks:'Selfie en espejo, reel emocional de meta'},
+  {n:'06',title:'El ingrediente del que nadie habla porque no es sexy',pillar:'science',fmt:'talkinghead',func:'educate',metrics:['save','share'],diff:83,
+   concept:'Video de 35 seg explicando un ingrediente poco glamoroso — glicina, creatina para cognición, taurina — con mecanismo exacto y dosis. Sin producto.',
+   hook:'"Llevo 3 años tomando esto. Cuesta $800 el kilo. Casi nadie habla de ello. Este es el mecanismo."',
+   fresh:'Mecanismo + dosis + costo = diferenciación inmediata vs bro-nutrition o wellness vago.',
+   traction:'Alto save para compartir antes de comprar. Debate en comentarios que potencia reach orgánico.',
+   breaks:'"Los suplementos que tomo"'},
+  {n:'07',title:'El protocolo que corro cuando todo explota',pillar:'science',fmt:'carousel',func:'educate',metrics:['save','reach'],diff:89,
+   concept:'Carrusel estilo documento con el protocolo exacto bajo estrés extremo — trabajo, viaje, mal sueño, fatiga. Inputs nombrados, respuestas nombradas, herramientas nombradas.',
+   hook:'"Cuando todo explota a la vez: trabajo, sueño mal, entrenamiento sufrido. Este es el protocolo que corro."',
+   fresh:'La audiencia startup-emprendedor-atleta no necesita motivación — necesita sistemas. Entregable disfrazado de post.',
+   traction:'Altísimo save. Share elevado porque es útil mandárselo a alguien en un momento difícil.',
+   breaks:'Montaje productivo CEO, motivación de productividad'}
+];
+
+const DEFAULTS=[
+{id:1,account:"personal",pillar:"training",plat:"both",fmt:"reel",func:"document",metrics:["reach"],title:"My Actual Weekly Split — Not the Aesthetic Version",hook:"\"No color-coded calendars. Real structure, real compromises, what gets cut when life happens.\"",notes:"Show the training log. Talk about the trade-offs. No INSTINX mention.",product:"",status:"pendiente",priority:"media",datos:"",diff:0},
+{id:2,account:"personal",pillar:"training",plat:"tt",fmt:"reel",func:"document",metrics:["reach","save"],title:"Running After a Heavy Leg Day — What the Data Shows",hook:"\"Not a theory. I tracked this for 6 weeks. The results aren't what most people expect.\"",notes:"Show Garmin/Strava data. Experiment format. The finding might be 'it's fine, actually' — more interesting than confirming conventional wisdom.",product:"",status:"pendiente",priority:"media",datos:"",diff:0},
+{id:3,account:"personal",pillar:"training",plat:"ig",fmt:"carousel",func:"educate",metrics:["save"],title:"Zone 2 Is the Most Underused Tool for Hybrid Athletes",hook:"\"80% of your cardio should feel embarrassingly easy. Here's the mitochondrial case — and why it makes your strength work better.\"",notes:"Dense but clear. Explain aerobic base, fat oxidation, cardiac output. High save rate content.",product:"",status:"pendiente",priority:"media",datos:"",diff:0},
+{id:4,account:"personal",pillar:"training",plat:"both",fmt:"reel",func:"document",metrics:["share","reach"],title:"La semana que ignoré la data — y lo que pasó",hook:"\"Semana de trabajo brutal + 6 entrenamientos. La data lo mostró antes de que yo lo sintiera.\"",notes:"[Merged: #04 + G08] Show biometric evidence of the mistake — HRV drop, % over 3 weeks. Data-first AND confessional. The evidence IS the emotion.",product:"",status:"pendiente",priority:"alta",datos:"",diff:87},
+{id:5,account:"personal",pillar:"science",plat:"both",fmt:"talkinghead",func:"document",metrics:["save","reach"],title:"12 Semanas de HRV — Qué Dice la Data Realmente",hook:"\"12 semanas de datos. Acá está dónde cayó, qué lo causó, y cómo correlaciona con mi carga.\"",notes:"[Merged: #05 + #35] Show Garmin/Whoop screen. Cover week-by-week correlation with training load AND the longer pattern. More data = more credible.",product:"",status:"pendiente",priority:"alta",datos:"",diff:0},
+{id:6,account:"personal",pillar:"training",plat:"tt",fmt:"reel",func:"document",metrics:["reach"],title:"Corrí un Medio Maratón Después de un Día de Piernas",hook:"\"Dicen que no se puede combinar fuerza y resistencia en serio. Los resultados tienen matices.\"",notes:"Experiment format. Pace, RPE, muscle soreness all logged. 'Tienen matices' is more honest — and more interesting — than any dramatic claim.",product:"",status:"pendiente",priority:"media",datos:"",diff:0},
+{id:7,account:"personal",pillar:"science",plat:"tt",fmt:"talkinghead",func:"educate",metrics:["reach","share"],title:"Protein Timing Is Overrated. Daily Total Is Everything.",hook:"\"Are you hitting 1.6–2.2g/kg daily? No? Then stop worrying about the anabolic window.\"",notes:"Recurring myth-busting format. No product. Just Fran cutting through noise.",product:"",status:"pendiente",priority:"media",datos:"",diff:0},
+{id:8,account:"personal",pillar:"science",plat:"ig",fmt:"carousel",func:"educate",metrics:["save"],title:"Creatine: What the Research Actually Says",hook:"\"The most studied supplement in sports science. Still the most misrepresented. Let's fix that.\"",notes:"Cite studies. Cover loading myths, cognitive benefits, women + creatine misconceptions. Pure education.",product:"",status:"pendiente",priority:"media",datos:"",diff:0},
+{id:9,account:"personal",pillar:"science",plat:"tt",fmt:"talkinghead",func:"educate",metrics:["save","reach"],title:"Sleep Quality > Sleep Quantity",hook:"\"8 hours of poor sleep doesn't recover you. 6 hours of deep sleep might. The metric most people ignore: sleep efficiency.\"",notes:"Educates on the mechanism ZERO supports — without naming it. Natural pre-launch priming.",product:"",status:"pendiente",priority:"media",datos:"",diff:0},
+{id:10,account:"personal",pillar:"science",plat:"ig",fmt:"carousel",func:"educate",metrics:["save"],title:"One Study, One Takeaway — Weekly Series",hook:"\"One concept. One study. One thing to do differently this week. Every week.\"",notes:"Anchor recurring format. Low production friction, high compound authority over time.",product:"",status:"pendiente",priority:"media",datos:"",diff:0},
+{id:11,account:"personal",pillar:"ideas",plat:"both",fmt:"talkinghead",func:"position",metrics:["share","reach"],title:"La cosa que dejé de hacer — y cómo cambió todo lo demás",hook:"\"Dejé de entrenar 6 días a la semana. Mi performance mejoró.\"",notes:"[Merged: #11 + #13 + G02] Lead with the subtraction (strongest hook). Develop with: why the cut, what data showed, identity angle (discipline as system not personality). Subtractive + systemic + identity in one definitive post.",product:"",status:"pendiente",priority:"alta",datos:"",diff:85},
+{id:12,account:"personal",pillar:"ideas",plat:"tt",fmt:"talkinghead",func:"position",metrics:["share"],title:"Stop Optimizing. Start Executing.",hook:"\"Your program isn't the problem. The 40 minutes you spent researching a better one instead of training — that's the problem.\"",notes:"Short and uncomfortable. Don't soften it. The audience recognizes themselves — that's the point.",product:"",status:"pendiente",priority:"media",datos:"",diff:0},
+{id:13,account:"personal",pillar:"ideas",plat:"ig",fmt:"carousel",func:"document",metrics:["save","share"],title:"What Actually Moved the Needle — After 3 Years of Hybrid Training",hook:"\"Not the things I thought would. What year one got wrong, what year three looks like. The unglamorous list.\"",notes:"High save + share rate. Sleep, Zone 2, dropping ego lifts, nutrition consistency over precision.",product:"",status:"pendiente",priority:"media",datos:"",diff:0},
+{id:14,account:"personal",pillar:"ideas",plat:"ig",fmt:"carousel",func:"position",metrics:["save","share"],title:"Lo que el Boxeo Me Enseñó que el Running No Pudo — y Viceversa",hook:"\"Corrí un Ironman. Entrené boxeo competitivo. Son sistemas opuestos. Esto es lo que cada uno te da que el otro no puede.\"",notes:"[Merged: #15 + G09] Boxeo: presencia, tolerancia al dolor, decisión explosiva bajo presión. Running/triatlón: paciencia, auto-regulación, base aeróbica. El contraste ES el insight.",product:"",status:"pendiente",priority:"alta",datos:"",diff:82},
+{id:15,account:"personal",pillar:"founder",plat:"both",fmt:"talkinghead",func:"position",metrics:["reach"],title:"Why I'm Building INSTINX — The Real Answer",hook:"\"I'm a hybrid athlete who couldn't find a supplement brand I believed in. So I'm building it.\"",notes:"Origin from Fran's POV. INSTINX is context, not the subject. The story is personal first.",product:"",status:"pendiente",priority:"media",datos:"",diff:0},
+{id:16,account:"personal",pillar:"founder",plat:"tt",fmt:"talkinghead",func:"document",metrics:["reach","share"],title:"What Building a Brand While Training Full-Time Actually Looks Like",hook:"\"Not a highlight reel. Real weeks where both things compete for the same hours.\"",notes:"The tension between athlete life and founder life. No resolution, no neat lesson.",product:"",status:"pendiente",priority:"media",datos:"",diff:0},
+{id:17,account:"personal",pillar:"founder",plat:"ig",fmt:"carousel",func:"document",metrics:["share"],title:"The Decision That Almost Made Me Drop INSTINX",hook:"\"There was a specific moment. It wasn't inspiration — it was a calculation.\"",notes:"A real moment of doubt told as a decision, not a feeling. Specific, not generic.",product:"",status:"pendiente",priority:"media",datos:"",diff:0},
+{id:18,account:"brand",pillar:"training",plat:"ig",fmt:"carousel",func:"educate",metrics:["save"],title:"How to Structure Recovery as a Hybrid Athlete",hook:"\"Three types of recovery. Most people only use one. Here's the framework we use and why.\"",notes:"Brand voice: 'we'. Can reference ZERO naturally at end.",product:"ZERO",status:"pendiente",priority:"media",datos:"",diff:0},
+{id:19,account:"brand",pillar:"training",plat:"both",fmt:"reel",func:"convert",metrics:["reach"],title:"The Recovery Stack We Actually Use — and When",hook:"\"Not every day. Not blindly. Here's the framework: what ZERO supports, when it's relevant, when it's not.\"",notes:"Product mention earned. Direct about when to use and when not to — that's what makes it credible.",product:"ZERO",status:"pendiente",priority:"media",datos:"",diff:0},
+{id:20,account:"brand",pillar:"science",plat:"both",fmt:"reel",func:"convert",metrics:["reach","save"],title:"Why We Called It ONE — And What's Actually In It",hook:"\"One product for the hours that demand the most from you. Every ingredient, every dose, every reason why.\"",notes:"Launch post for ONE. Full ingredient transparency.",product:"ONE",status:"pendiente",priority:"alta",datos:"",diff:0},
+{id:21,account:"brand",pillar:"science",plat:"both",fmt:"reel",func:"convert",metrics:["reach","save"],title:"Why We Called It ZERO — The Science of Doing Nothing Well",hook:"\"The most underestimated performance variable isn't your training. It's your sleep.\"",notes:"Launch post for ZERO. Cover sleep architecture, cortisol regulation, why recovery is active not passive.",product:"ZERO",status:"pendiente",priority:"alta",datos:"",diff:0},
+{id:22,account:"brand",pillar:"science",plat:"ig",fmt:"carousel",func:"educate",metrics:["save"],title:"How to Read a Supplement Label — The INSTINX Checklist",hook:"\"Proprietary blends, marketing doses, fillers. Here's what we look for — including in our own formulas.\"",notes:"'Including our own' is the sentence that makes this credible.",product:"",status:"pendiente",priority:"media",datos:"",diff:0},
+{id:23,account:"brand",pillar:"science",plat:"tt",fmt:"talkinghead",func:"educate",metrics:["share"],title:"Breaking Down a Supplement Ad — Claim by Claim",hook:"\"Not brand drama. This is how to read what you're being sold.\"",notes:"Clinical tone, zero cynicism. Implicit contrast with INSTINX should be obvious without stating it.",product:"",status:"pendiente",priority:"media",datos:"",diff:0},
+{id:24,account:"brand",pillar:"ideas",plat:"ig",fmt:"carousel",func:"position",metrics:["reach"],title:"INSTINX Is Not For Everyone — This Is Who It's For",hook:"\"Not for people looking for a shortcut. For people who are already doing the work.\"",notes:"Define audience by values, not demographics.",product:"",status:"pendiente",priority:"alta",datos:"",diff:0},
+{id:25,account:"brand",pillar:"ideas",plat:"tt",fmt:"talkinghead",func:"position",metrics:["share"],title:"We Will Never Promise a Transformation in 30 Days",hook:"\"Real progress is slow and irregular. We built INSTINX for people who already know that.\"",notes:"Brand manifesto short form. 'Already know that' creates in-group identification.",product:"",status:"pendiente",priority:"alta",datos:"",diff:0},
+{id:26,account:"brand",pillar:"founder",plat:"both",fmt:"talkinghead",func:"position",metrics:["reach"],title:"Why We Built INSTINX — The Problem We Couldn't Ignore",hook:"\"The supplement market is full of exaggerated claims, hidden doses and miracle solutions.\"",notes:"Brand origin. 'We' voice. Institutional version of Fran's personal origin story.",product:"",status:"pendiente",priority:"alta",datos:"",diff:0},
+{id:27,account:"brand",pillar:"founder",plat:"tt",fmt:"talkinghead",func:"position",metrics:["share","reach"],title:"We Don't Recommend Taking Our Products Every Day",hook:"\"Supplements are tools. Low-demand days don't need the same tools as high-demand days.\"",notes:"One of the most trust-building posts either account can publish.",product:"",status:"pendiente",priority:"media",datos:"",diff:0},
+{id:28,account:"brand",pillar:"founder",plat:"tt",fmt:"talkinghead",func:"document",metrics:["share"],title:"We Reformulated THREE Times — Here's the Decision That Almost Stopped Us",hook:"\"Clinical dose or accessible price. We couldn't have both exactly how we wanted.\"",notes:"Brand transparency about the real tension between product philosophy and commercial reality.",product:"",status:"pendiente",priority:"media",datos:"",diff:0},
+{id:29,account:"brand",pillar:"founder",plat:"both",fmt:"talkinghead",func:"document",metrics:["reach"],title:"Month 1 of INSTINX — What Worked, What Didn't",hook:"\"No vanity metrics. Real numbers, real decisions — and what didn't go as expected.\"",notes:"Monthly recurring series post-launch. Brand voice.",product:"",status:"pendiente",priority:"media",datos:"",diff:0},
+{id:30,account:"personal",pillar:"science",plat:"tt",fmt:"talkinghead",func:"educate",metrics:["reach"],title:"¿Qué es un nootrópico natural? La categoría que casi no existe en Argentina.",hook:"\"No es una pastilla para ser más inteligente. Es un conjunto de compuestos con evidencia real.\"",notes:"Primer mover puro — la categoría prácticamente no existe localmente.",product:"ONE",status:"pendiente",priority:"alta",datos:"",diff:0},
+{id:31,account:"personal",pillar:"science",plat:"ig",fmt:"carousel",func:"educate",metrics:["save"],title:"Lion's Mane, L-theanine, Rhodiola. Lo que la evidencia dice.",hook:"\"Antes de que alguien te venda algo con estos nombres, entendé qué hacen, a qué dosis funcionan.\"",notes:"Dosis clínicas vs dosis de marketing. Una de las piezas educativas más importantes de la marca.",product:"ONE",status:"pendiente",priority:"alta",datos:"",diff:0},
+{id:32,account:"personal",pillar:"science",plat:"tt",fmt:"talkinghead",func:"educate",metrics:["reach","share"],title:"La diferencia entre cafeína sola y cafeína + L-theanine.",hook:"\"Uno te activa y te pone ansioso. El otro te activa y te mantiene calmo. 15 años de evidencia.\"",notes:"Micro-educación de alto impacto. Específico, verificable, aplicable hoy.",product:"ONE",status:"pendiente",priority:"alta",datos:"",diff:0},
+{id:33,account:"personal",pillar:"science",plat:"both",fmt:"talkinghead",func:"document",metrics:["save"],title:"Usé adaptógenos durante 8 semanas de entrenamiento de alta carga.",hook:"\"No fue un cambio dramático. Fue una diferencia sutil pero consistente en recuperación.\"",notes:"Experimento personal con datos reales — HRV, percepción de recuperación, rendimiento en sesiones clave.",product:"ZERO",status:"pendiente",priority:"alta",datos:"",diff:0},
+{id:34,account:"personal",pillar:"science",plat:"ig",fmt:"carousel",func:"educate",metrics:["save"],title:"Las 4 métricas que miro cada mañana antes de decidir cómo entreno.",hook:"\"HRV, calidad de sueño, FC en reposo, percepción subjetiva. Cuatro números que dicen más que cualquier programa fijo.\"",notes:"Biohacking práctico y aplicable. Altísimo save rate.",product:"",status:"pendiente",priority:"media",datos:"",diff:0},
+{id:35,account:"personal",pillar:"training",plat:"both",fmt:"reel",func:"document",metrics:["reach","share"],title:"Ironman 70.3 + Boxeo: Lo que aprendí sobre recuperación que el gym nunca me pudo enseñar",hook:"\"Cuando tu cuerpo tiene que rendir 5–6 horas y además boxear, aprendés muy rápido qué funciona y qué no.\"",notes:"[Merged: #37 + #38] Combines both angles — Ironman scale of effort AND boxing recovery conflict. Unique intersection. Target: all hybrid athletes.",product:"",status:"pendiente",priority:"alta",datos:"",diff:0},
+{id:36,account:"personal",pillar:"ideas",plat:"tt",fmt:"talkinghead",func:"position",metrics:["reach","share"],title:"El problema con los suplementos en Argentina no es la regulación.",hook:"\"Comprás algo que promete foco, energía y recuperación. 58 compuestos. Cada uno a un décimo de la dosis clínica.\"",notes:"Educación de mercado desde perspectiva personal. Introduce concepto de dosis clínicas sin atacar a nadie.",product:"",status:"pendiente",priority:"alta",datos:"",diff:0},
+{id:37,account:"personal",pillar:"ideas",plat:"ig",fmt:"carousel",func:"position",metrics:["reach"],title:"El atleta moderno no solo entrena. Gestiona su biología.",hook:"\"HRV, calidad de sueño, carga, estrés cognitivo. No son métricas de friki — son las variables que determinan si mañana rendís o no.\"",notes:"El concepto de gestión biológica como extensión del entrenamiento inteligente.",product:"",status:"pendiente",priority:"media",datos:"",diff:0},
+{id:38,account:"brand",pillar:"science",plat:"ig",fmt:"carousel",func:"educate",metrics:["save"],title:"Nootrópicos naturales — por qué construimos ONE sobre ellos",hook:"\"En Argentina la categoría casi no existe. Lo que existe está sub-doseado o mal formulado. ONE es nuestra respuesta.\"",notes:"Brand como educador de categoría — primer mover real.",product:"ONE",status:"pendiente",priority:"alta",datos:"",diff:0},
+{id:39,account:"brand",pillar:"science",plat:"tt",fmt:"talkinghead",func:"educate",metrics:["save"],title:"Ashwagandha KSM-66: por qué importa la forma del ingrediente.",hook:"\"No toda la ashwagandha es igual. La evidencia clínica está en el extracto específico.\"",notes:"KSM-66 como señal de calidad instantánea. Teach label literacy through a single ingredient.",product:"ZERO",status:"pendiente",priority:"media",datos:"",diff:0},
+{id:40,account:"brand",pillar:"science",plat:"ig",fmt:"carousel",func:"educate",metrics:["save"],title:"Serie: El ingrediente — Lion's Mane",hook:"\"Qué es, qué hace la evidencia, a qué dosis. Todo lo que necesitás saber antes de comprarlo — o antes de comprarnos a nosotros.\"",notes:"Serie recurrente de brand educando sobre ingredientes. Alta tasa de guardado.",product:"ONE",status:"pendiente",priority:"alta",datos:"",diff:0},
+{id:41,account:"brand",pillar:"science",plat:"both",fmt:"carousel",func:"convert",metrics:["save"],title:"El protocolo de recuperación alrededor de tus datos de HRV",hook:"\"No es 'tomá esto y recuperate'. Es: medí tu HRV, identificá el patrón, intervenís en los puntos correctos.\"",notes:"Biohacking como lenguaje de marca institucional. ZERO es la herramienta, los datos son el mapa.",product:"ZERO",status:"pendiente",priority:"alta",datos:"",diff:0},
+{id:42,account:"brand",pillar:"ideas",plat:"tt",fmt:"talkinghead",func:"position",metrics:["share"],title:"Por qué empezamos con dos productos y no con cincuenta ingredientes en uno.",hook:"\"58 ingredientes en una fórmula suenan impresionante. Dividí la dosis.\"",notes:"Posicionamiento implícito vs competencia. No hay necesidad de nombrar a nadie.",product:"",status:"pendiente",priority:"alta",datos:"",diff:0},
+{id:43,account:"brand",pillar:"founder",plat:"both",fmt:"talkinghead",func:"position",metrics:["reach"],title:"INSTINX no lo construyó un médico. Lo construyó un atleta que necesitaba lo que no existía.",hook:"\"Ironman 70.3, boxeo competitivo, y construyendo una empresa al mismo tiempo.\"",notes:"Diferenciación directa vs Future You sin nombrarlo. El atleta que construye vs el médico que recomienda.",product:"",status:"pendiente",priority:"alta",datos:"",diff:0}
+];
+
+function LS(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s);}catch(e){}return JSON.parse(JSON.stringify(DEFAULTS));}
+function SS(){try{localStorage.setItem(KEY,JSON.stringify(ST.ideas));}catch(e){}}
+
+const ST={ideas:LS(),filters:{account:'all',pillar:'all',func:'all',metric:'all',status:'all',priority:'all'},modalId:null};
+
+function FI(){
+  const q=(document.getElementById('sin')||{}).value||'';
+  const ql=q.toLowerCase();
+  const so=(document.getElementById('sort-sel')||{}).value||'id';
+  let r=ST.ideas.filter(d=>
+    (ST.filters.account==='all'||d.account===ST.filters.account)&&
+    (ST.filters.pillar==='all'||d.pillar===ST.filters.pillar)&&
+    (ST.filters.func==='all'||d.func===ST.filters.func)&&
+    (ST.filters.metric==='all'||(d.metrics||[]).includes(ST.filters.metric))&&
+    (ST.filters.status==='all'||d.status===ST.filters.status)&&
+    (ST.filters.priority==='all'||d.priority===ST.filters.priority)&&
+    (!ql||(d.title+d.hook+(d.notes||'')).toLowerCase().includes(ql))
+  );
+  const pm={alta:0,media:1,baja:2},sm={publicado:0,filmado:1,scripted:2,pendiente:3};
+  const fm={educate:0,position:1,document:2,convert:3},mm={reach:0,save:1,share:2};
+  if(so==='priority')r.sort((a,b)=>(pm[a.priority]||0)-(pm[b.priority]||0));
+  else if(so==='diff')r.sort((a,b)=>(b.diff||0)-(a.diff||0));
+  else if(so==='status')r.sort((a,b)=>(sm[a.status]||3)-(sm[b.status]||3));
+  else if(so==='func')r.sort((a,b)=>(fm[a.func]||0)-(fm[b.func]||0));
+  else if(so==='metric')r.sort((a,b)=>(mm[(a.metrics||[])[0]]||0)-(mm[(b.metrics||[])[0]]||0));
+  else r.sort((a,b)=>a.id-b.id);
+  return r;
+}
+
+function RG(){
+  const g=document.getElementById('ideas-grid');
+  const ideas=FI();
+  const all=ST.ideas;
+  document.getElementById('hc').textContent=all.length+' ideas';
+  document.getElementById('st-vis').textContent=ideas.length;
+  document.getElementById('st-e').textContent=all.filter(d=>d.func==='educate').length;
+  document.getElementById('st-p').textContent=all.filter(d=>d.func==='position').length;
+  document.getElementById('st-d').textContent=all.filter(d=>d.func==='document').length;
+  document.getElementById('st-c').textContent=all.filter(d=>d.func==='convert').length;
+  document.getElementById('st-r').textContent=all.filter(d=>(d.metrics||[]).includes('reach')).length;
+  document.getElementById('st-sv').textContent=all.filter(d=>(d.metrics||[]).includes('save')).length;
+  document.getElementById('st-sh').textContent=all.filter(d=>(d.metrics||[]).includes('share')).length;
+  document.getElementById('st-a').textContent=all.filter(d=>d.priority==='alta').length;
+  document.getElementById('st-pb').textContent=all.filter(d=>d.status==='publicado').length;
+  if(!ideas.length){g.innerHTML='<div class="empty-state">Ninguna idea coincide con los filtros.</div>';return;}
+  g.innerHTML=ideas.map(d=>{
+    const mTags=(d.metrics||[]).map(m=>`<span class="tag ${MC[m]}">${ML[m]}</span>`).join('');
+    const df=d.diff>0?`<div class="diff-mini"><div class="diff-track"><div class="diff-fill" style="width:${d.diff}%"></div></div><div class="diff-pct">${d.diff}%</div></div>`:'';
+    const stc=d.status==='pendiente'?'t-pend':d.status==='scripted'?'t-scr':d.status==='filmado'?'t-film':'t-pub';
+    return`<div class="card" data-pillar="${d.pillar}" onclick="OM(${d.id})">
+      <div class="card-head"><div class="card-title">${d.title}</div><div class="card-id">#${String(d.id).padStart(2,'0')}</div></div>
+      ${df}
+      <div class="card-hook">${d.hook}</div>
+      ${d.notes?`<div class="card-notes">${d.notes.length>100?d.notes.slice(0,100)+'…':d.notes}</div>`:''}
+      <div class="card-footer">
+        <span class="tag ${d.account==='personal'?'t-personal':'t-brand'}">${d.account==='personal'?'@fran':'@goinstinx'}</span>
+        <span class="tag t-${d.pillar}">${d.pillar}</span>
+        <span class="tag ${FC[d.func]}">${FL[d.func]}</span>
+        ${mTags}
+        <span class="tag t-fmt">${FMT[d.fmt]||d.fmt}</span>
+        <span class="tag ${stc}">${d.status}</span>
+        ${d.priority==='alta'?'<span style="margin-left:auto"><span class="p-dot p-alta"></span></span>':''}
+        ${d.product?`<span class="tag" style="background:rgba(136,128,118,0.12);color:var(--jaguar)">${d.product}</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+['fg-account','fg-pillar','fg-func','fg-metric','fg-status','fg-priority'].forEach(gid=>{
+  const g=document.getElementById(gid);if(!g)return;
+  const key=gid.replace('fg-','');
+  g.querySelectorAll('.bf').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      g.querySelectorAll('.bf').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      ST.filters[key]=btn.dataset.val;
+      RG();
+    });
+  });
+});
+
+function OM(id){
+  const d=ST.ideas.find(x=>x.id===id);if(!d)return;
+  ST.modalId=id;
+  document.getElementById('mt').textContent=d.title;
+  document.getElementById('mhook').innerHTML=`<em>${d.hook}</em>`;
+  document.getElementById('mnotes').textContent=d.notes||'—';
+  document.getElementById('mdatos').value=d.datos||'';
+  document.getElementById('mstatus').value=d.status;
+  document.getElementById('mpriority').value=d.priority;
+  const ps=document.getElementById('mprod-s');
+  if(d.product){ps.style.display='block';document.getElementById('mprod').textContent=d.product;}
+  else ps.style.display='none';
+  document.getElementById('mgrid').innerHTML=`
+    <div class="m-cell"><div class="m-cell-l">Función</div><div class="m-cell-v">${FL[d.func]||d.func}</div></div>
+    <div class="m-cell"><div class="m-cell-l">Métrica</div><div class="m-cell-v">${(d.metrics||[]).map(m=>ML[m]).join(' + ')}</div></div>
+    <div class="m-cell"><div class="m-cell-l">Pilar</div><div class="m-cell-v">${d.pillar}</div></div>
+    <div class="m-cell"><div class="m-cell-l">Plataforma</div><div class="m-cell-v">${PLAT[d.plat]||d.plat}</div></div>
+  `;
+  document.getElementById('mtags').innerHTML=`
+    <span class="tag ${d.account==='personal'?'t-personal':'t-brand'}">${d.account==='personal'?'@fran':'@goinstinx'}</span>
+    <span class="tag t-${d.pillar}">${d.pillar}</span>
+    <span class="tag ${FC[d.func]}">${FL[d.func]}</span>
+    ${(d.metrics||[]).map(m=>`<span class="tag ${MC[m]}">${ML[m]}</span>`).join('')}
+    <span class="tag t-fmt">${FMT[d.fmt]||d.fmt}</span>
+    ${d.diff>0?`<span class="tag" style="background:rgba(136,128,118,0.12);color:var(--jaguar)">${d.diff}% diff</span>`:''}
+  `;
+  document.getElementById('msaved').classList.remove('show');
+  document.getElementById('mw').classList.add('open');
+}
+function CM(){document.getElementById('mw').classList.remove('open');ST.modalId=null;}
+function SM(){
+  if(!ST.modalId)return;
+  const idx=ST.ideas.findIndex(x=>x.id===ST.modalId);if(idx<0)return;
+  ST.ideas[idx].datos=document.getElementById('mdatos').value;
+  ST.ideas[idx].status=document.getElementById('mstatus').value;
+  ST.ideas[idx].priority=document.getElementById('mpriority').value;
+  SS();RG();
+  document.getElementById('msaved').classList.add('show');
+  setTimeout(()=>document.getElementById('msaved').classList.remove('show'),2000);
+}
+
+function AI(ov){
+  const title=ov?ov.title:document.getElementById('f-title').value.trim();
+  if(!title){if(!ov)document.getElementById('f-title').focus();return;}
+  const maxId=ST.ideas.reduce((m,d)=>Math.max(m,d.id),0);
+  const idea=ov?{...ov,id:maxId+1,status:'pendiente',datos:''}:{
+    id:maxId+1,account:document.getElementById('f-account').value,
+    pillar:document.getElementById('f-pillar').value,plat:document.getElementById('f-plat').value,
+    fmt:document.getElementById('f-fmt').value,func:document.getElementById('f-func').value,
+    metrics:[document.getElementById('f-metric').value],title,
+    hook:document.getElementById('f-hook').value.trim(),notes:document.getElementById('f-notes').value.trim(),
+    product:document.getElementById('f-product').value,priority:document.getElementById('f-priority').value,
+    status:'pendiente',datos:'',diff:0
+  };
+  ST.ideas.push(idea);SS();RG();
+  if(!ov)CF();
+  const fb=document.getElementById('ffb');
+  if(fb){fb.classList.add('show');setTimeout(()=>fb.classList.remove('show'),2200);}
+}
+
+function CF(){
+  ['f-title','f-hook','f-notes'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  const fp=document.getElementById('f-priority');if(fp)fp.value='media';
+  const fpd=document.getElementById('f-product');if(fpd)fpd.value='';
+}
+
+function SP(n){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+n).classList.add('active');
+  const mp={ideas:'ideas',growth:'growth',flow:'flujo',prompts:'prompt'};
+  document.querySelectorAll('.nav-tab').forEach(t=>{if(t.textContent.toLowerCase().includes(mp[n]))t.classList.add('active');});
+  if(n==='growth')RGrowth();
+}
+
+function CP(id,btn){
+  navigator.clipboard.writeText(document.getElementById(id).value).then(()=>{
+    btn.textContent='✓ Copiado';btn.classList.add('cp');
+    setTimeout(()=>{btn.textContent='Copiar';btn.classList.remove('cp');},2000);
+  });
+}
+
+function RGrowth(){
+  const pg=document.getElementById('pat-grid');
+  if(pg&&!pg.children.length)pg.innerHTML=PATTERNS.map(p=>`<div class="pat-p"><div class="pat-n">${p.n}</div><div class="pat-t">${p.t}</div></div>`).join('');
+  const list=document.getElementById('g-list');if(!list)return;
+  const fmtMap={reel:'Reel',carousel:'Carrusel',talkinghead:'Talking Head'};
+  list.innerHTML=GROWTH_ONLY.map((g,i)=>{
+    const already=ST.ideas.some(d=>d.title===g.title);
+    return`<div class="g-row">
+      <div class="g-head" onclick="TG(${i})">
+        <div class="g-num">${g.n}</div>
+        <div class="g-main">
+          <div class="g-title">${g.title}</div>
+          <div class="g-tags">
+            <span class="tag ${FC[g.func]}">${FL[g.func]}</span>
+            <span class="tag t-fmt">${fmtMap[g.fmt]||g.fmt}</span>
+            <span class="tag t-${g.pillar}">${g.pillar}</span>
+            ${g.metrics.map(m=>`<span class="tag ${MC[m]}">${ML[m]}</span>`).join('')}
+          </div>
+        </div>
+        <div class="g-chev" id="gc-${i}">▶</div>
+      </div>
+      <div class="g-body" id="gb-${i}">
+        <div class="g-bg">
+          <div class="g-col g-full"><div class="g-cl">Concepto</div><div class="g-ct">${g.concept}</div><div class="hook-box">${g.hook}</div></div>
+          <div class="g-col"><div class="g-cl">Por qué se siente fresco</div><div class="g-ct">${g.fresh}</div></div>
+          <div class="g-col"><div class="g-cl">Por qué genera tracción</div><div class="g-ct">${g.traction}</div></div>
+          <div class="g-col g-full">
+            <div class="g-cl">Patrón que rompe</div>
+            <div class="g-ct" style="color:rgba(237,228,219,0.36);margin-bottom:7px">${g.breaks}</div>
+            <div class="diff-row"><div class="diff-l">Diferenciación</div><div class="diff-tr"><div class="diff-fi" style="width:${g.diff}%"></div></div><div class="diff-pc">${g.diff}%</div></div>
+          </div>
+        </div>
+        <button class="add-btn ${already?'added':''}" id="ab-${i}" onclick="AG(${i})">
+          ${already?'✓ Ya en biblioteca':'+ Agregar a biblioteca →'}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function TG(i){
+  const b=document.getElementById('gb-'+i),c=document.getElementById('gc-'+i);
+  const open=b.classList.contains('open');
+  document.querySelectorAll('.g-body.open').forEach(x=>x.classList.remove('open'));
+  document.querySelectorAll('.g-chev.open').forEach(x=>x.classList.remove('open'));
+  if(!open){b.classList.add('open');c.classList.add('open');}
+}
+
+function AG(i){
+  const g=GROWTH_ONLY[i];
+  if(ST.ideas.some(d=>d.title===g.title))return;
+  const fm={reel:'reel',carousel:'carousel',talkinghead:'talkinghead'};
+  AI({account:'personal',pillar:g.pillar,plat:'both',fmt:fm[g.fmt]||'reel',
+    func:g.func,metrics:g.metrics,title:g.title,hook:g.hook,
+    notes:g.concept,product:'',priority:'alta',diff:g.diff});
+  const btn=document.getElementById('ab-'+i);
+  if(btn){btn.textContent='✓ Ya en biblioteca';btn.classList.add('added');}
+}
+
+RG();
+</script>
+</body>
+</html>
